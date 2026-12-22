@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>COFFEE COMPILADOR v1.0</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--panel2:#222;--line:#333;--text:#f4f4f4;--muted:#aaa;--accent:#ff8a00;--accent2:#ffc15b;--danger:#ff5a52;--green:#65d69a;--shadow:0 12px 28px #0008}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25201a 0,#101010 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{padding:20px max(18px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff16;background:#0b0b0bd9;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#ffb13d,#d45b00);display:grid;place-items:center;color:#17100a;font-weight:1000;font-size:22px;box-shadow:inset 2px 2px 5px #fff8,inset -4px -5px 8px #7c3100,0 5px 16px #ff8a0040}
+h1{font-size:18px;line-height:1.1;margin:0;letter-spacing:.5px}.sub{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:1.4px}
+main{max-width:1100px;margin:auto;padding:18px 16px 50px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:12px 0 18px}.hero h2{font-size:clamp(23px,4vw,34px);margin:0}.hero p{color:var(--muted);margin:5px 0 0}.version{font-size:12px;color:var(--accent2);border:1px solid #ff8a0055;padding:6px 10px;border-radius:20px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}.stat{background:linear-gradient(145deg,#222,#151515);border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--shadow)}.stat b{display:block;font-size:22px;color:var(--accent2)}.stat span{font-size:12px;color:var(--muted)}
+.storage{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:16px;margin-bottom:16px}.storage-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}.track{height:8px;background:#333;border-radius:20px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:linear-gradient(90deg,#e56b00,#ffc15b);border-radius:20px;transition:width .2s}.hint{color:var(--muted);font-size:11px;margin-top:7px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.btn{border:1px solid #ffffff1c;border-radius:12px;padding:10px 14px;background:linear-gradient(145deg,#303030,#1b1b1b);color:var(--text);box-shadow:0 4px 9px #0007,inset 1px 1px 1px #ffffff12}.btn.primary{background:linear-gradient(145deg,#ffad38,#e66b00);color:#211306;font-weight:800;border-color:#ffc36a}.btn.small{padding:7px 10px;font-size:12px}.btn.danger{color:#ff8b84;border-color:#77342e}.btn:active{transform:translateY(1px);filter:brightness(.94)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.field{background:#171717;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-width:0}.search{flex:1;min-width:180px}.toolbar select{min-width:145px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 10px}.tab{white-space:nowrap;border:1px solid var(--line);background:#1a1a1a;color:#bbb;padding:9px 13px;border-radius:20px}.tab.active{color:#1b1105;background:var(--accent);border-color:var(--accent);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}.item{background:linear-gradient(150deg,#222,#171717);border:1px solid #3a3a3a;border-radius:17px;padding:14px;box-shadow:var(--shadow);min-width:0}.itemtop{display:flex;gap:11px;align-items:center}.kindicon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:#ff8a001b;border:1px solid #ff8a0055;display:grid;place-items:center;font-size:21px}.item h3{font-size:15px;margin:0;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:3px}.desc{font-size:13px;color:#ccc;margin:12px 0;overflow-wrap:anywhere}.tag{display:inline-block;font-size:10px;border-radius:20px;padding:3px 8px;background:#ffffff12;color:#ffc16b;margin:9px 5px 0 0}.itemactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.itemactions .btn{flex:1}
+.empty{border:1px dashed #555;border-radius:18px;text-align:center;padding:35px 18px;color:var(--muted)}.empty strong{display:block;color:#eee;font-size:17px;margin-bottom:6px}
+footer{text-align:center;color:#777;font-size:11px;padding:30px 10px}
+.modalback{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}.modalback.show{display:flex}.modal{width:min(100%,520px);max-height:90vh;overflow:auto;background:#1c1c1c;border:1px solid #4a4a4a;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000}.modal h2{margin:0 0 14px;font-size:20px}.formrow{margin:10px 0}.formrow label{display:block;font-size:12px;color:#bbb;margin-bottom:5px}.formrow input,.formrow select,.formrow textarea{width:100%}.formrow textarea{min-height:70px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.note{font-size:12px;color:#aaa;background:#ffffff09;padding:10px;border-radius:10px;margin-top:12px}
+.light{--bg:#f0f0f0;--panel:#fff;--panel2:#eee;--line:#d4d4d4;--text:#191919;--muted:#666;background:#f0f0f0;color:var(--text)}
+.light header{background:#fffffff0;border-color:#ddd}.light .stat,.light .item{background:linear-gradient(145deg,#fff,#f4f4f4);border-color:#ddd}.light .storage{background:#fff}.light .field{background:#fff;color:#111}.light .btn:not(.primary){background:linear-gradient(145deg,#fff,#e8e8e8);color:#222;border-color:#ccc}.light .tab{background:#fff;color:#444}.light .tab.active{background:var(--accent);color:#211306}.light .desc{color:#444}.light .empty{border-color:#aaa}.light .empty strong{color:#222}.light .modal{background:#fff;color:#111;border-color:#ccc}.light .formrow label{color:#555}.light .note{background:#eee;color:#555}
+@media(max-width:520px){header{padding:13px}.hero{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:19px}.stat span{font-size:10px}.actions .btn{flex:1}.toolbar select{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">C</div><div><h1>COFFEE COMPILADOR</h1><div class="sub">COFEE SOLUTIONS · BIBLIOTECA DIGITAL</div></div></div><button class="btn small" id="themeBtn">☼ Tema</button></header>
+<main>
+<section class="hero"><div><h2>Tu colección digital.</h2><p>Organiza tus APKs, aplicaciones y sitios web en un solo lugar.</p></div><span class="version">VERSIÓN 1.0</span></section>
+<section class="stats">
+ <div class="stat"><b id="totalCount">0</b><span>Elementos registrados</span></div>
+ <div class="stat"><b id="storedCount">0</b><span>Archivos importados</span></div>
+ <div class="stat"><b id="storageSize">0 B</b><span>Espacio en biblioteca</span></div>
+</section>
+<section class="storage"><div class="storage-head"><strong>Almacenamiento interno de la biblioteca</strong><span id="storageLabel">0 B</span></div><div class="track"><div class="fill" id="storageFill"></div></div><div class="hint">Muestra el tamaño de los archivos que importaste aquí. Los elementos registrados externamente no ocupan espacio adicional en esta biblioteca. La barra es una escala orientativa de 100 MB, no mide la cuota total del dispositivo.</div></section>
+<div class="actions"><button class="btn primary" id="addFileBtn">＋ Importar archivo</button><button class="btn" id="addExternalBtn">↗ Registrar ubicación externa</button><button class="btn" id="addWebBtn">◎ Añadir sitio web</button></div>
+<div class="toolbar"><input class="field search" id="search" placeholder="Buscar por nombre, descripción o versión…"><select class="field" id="sort"><option value="new">Más recientes</option><option value="az">Nombre A–Z</option><option value="size">Mayor tamaño</option></select></div>
+<nav class="tabs"><button class="tab active" data-filter="all">Todo</button><button class="tab" data-filter="apk">APKs</button><button class="tab" data-filter="html">Apps HTML</button><button class="tab" data-filter="web">Sitios web</button><button class="tab" data-filter="external">Ubicaciones externas</button></nav>
+<section class="grid" id="items"></section>
+<div class="actions"><button class="btn small" id="exportBtn">Guardar copia del catálogo</button><button class="btn small" id="importCatalogBtn">Restaurar catálogo</button><button class="btn small" id="downloadAppBtn">Descargar esta app al dispositivo</button></div>
+<div class="note"><b>Privacidad y espacio:</b> esta versión funciona localmente en el dispositivo. No sube tus archivos a Internet. Los archivos importados se guardan en el almacenamiento del navegador; si borras los datos del navegador o desinstalas la app, puedes perderlos. Conserva copias de seguridad.</div>
+</main>
+<footer>COFFEE COMPILADOR v1.0 · Copyright © Fernando Juan, 2026<br>Una herramienta personal de COFEE SOLUTIONS.</footer>
+<input type="file" id="filePicker" hidden>
+<input type="file" id="catalogPicker" accept=".json,application/json" hidden>
+<div class="modalback" id="modalBack"><div class="modal"><h2 id="modalTitle">Añadir elemento</h2><div id="modalBody"></div><div class="modalfoot"><button class="btn" id="cancelModal">Cancelar</button><button class="btn primary" id="saveModal">Guardar</button></div></div></div>
+<script>
+(()=>{'use strict';
+const DB='coffee_compilador_db', STORE='files', META='coffee_compilador_catalog_v1';
+let db,records=[],filter='all',pending=null,modalMode='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{if(!n)return'0 B';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function putFile(key,file){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(file,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+function getFile(key){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function delFile(key){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+function save(){localStorage.setItem(META,JSON.stringify(records));render()}
+function load(){try{records=JSON.parse(localStorage.getItem(META)||'[]')}catch{records=[]}}
+function kindName(k){return k==='apk'?'APK':k==='html'?'App HTML':k==='web'?'Sitio web':'Externo'}
+function icon(k){return k==='apk'?'📦':k==='html'?'🧩':k==='web'?'🌐':'📁'}
+function totalBytes(){return records.reduce((a,r)=>a+(r.stored?r.size||0:0),0)}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),sort=$('sort').value;
+ let list=records.filter(r=>(filter==='all'||(filter==='external'?r.mode==='external':r.kind===filter))&&(!q||[r.name,r.desc,r.version,r.url,r.fileName].join(' ').toLowerCase().includes(q)));
+ if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name,'es'));else if(sort==='size')list.sort((a,b)=>(b.size||0)-(a.size||0));else list.sort((a,b)=>b.created-a.created);
+ $('totalCount').textContent=records.length;$('storedCount').textContent=records.filter(r=>r.stored).length;$('storageSize').textContent=fmt(totalBytes());$('storageLabel').textContent=fmt(totalBytes());$('storageFill').style.width=Math.min(100,totalBytes()/(100*1024*1024)*100)+'%';
+ $('items').innerHTML=list.length?list.map(r=>`<article class="item"><div class="itemtop"><div class="kindicon">${icon(r.kind)}</div><div style="min-width:0"><h3>${esc(r.name)}</h3><div class="meta">${esc(kindName(r.kind))} · ${esc(r.version||'Sin versión')} · ${new Date(r.created).toLocaleDateString()}</div></div></div><div class="desc">${esc(r.desc||'Sin descripción')}</div><span class="tag">${r.stored?'Guardado dentro de la app':r.mode==='external'?'Referencia externa':'Enlace web'}</span><span class="tag">${r.stored?fmt(r.size):r.mode==='external'?'No duplica el archivo':'En línea'}</span><div class="itemactions">${r.stored?`<button class="btn small" data-act="download" data-id="${r.id}">↓ Descargar</button>`:r.url?`<button class="btn small" data-act="open" data-id="${r.id}">↗ Abrir</button>`:`<button class="btn small" data-act="info" data-id="${r.id}">Ver ubicación</button>`}<button class="btn small" data-act="edit" data-id="${r.id}">Editar</button><button class="btn small danger" data-act="delete" data-id="${r.id}">Eliminar ficha</button>${r.stored?`<button class="btn small danger" data-act="erase" data-id="${r.id}">Borrar archivo</button>`:''}</div></article>`).join(''):`<div class="empty" style="grid-column:1/-1"><strong>Tu biblioteca está esperando.</strong>${records.length?'No hay elementos que coincidan con la búsqueda.':'Importa tu primera APK o aplicación HTML, o registra un sitio web.'}</div>`;
+}
+function showModal(title,body,mode){modalMode=mode;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalBack').classList.add('show')}
+function closeModal(){$('modalBack').classList.remove('show');pending=null}
+function commonFields(r={}){return `<div class="formrow"><label>Nombre *</label><input class="field" id="fName" maxlength="100" value="${esc(r.name||'')}"></div><div class="formrow"><label>Versión</label><input class="field" id="fVersion" maxlength="40" placeholder="Ej. 1.0" value="${esc(r.version||'')}"></div><div class="formrow"><label>Descripción</label><textarea class="field" id="fDesc" maxlength="500">${esc(r.desc||'')}</textarea></div>`}
+function addFile(){ $('filePicker').accept='.apk,.html,.htm,.zip,.aab,*/*';$('filePicker').click()}
+$('filePicker').onchange=async e=>{const f=e.target.files[0];if(!f)return;let kind=/\.apk$/i.test(f.name)?'apk':/\.(html|htm)$/i.test(f.name)?'html':'html';pending={file:f,kind};showModal('Importar archivo',commonFields({name:f.name.replace(/\.[^.]+$/,''),version:'',desc:''})+`<div class="note">Archivo: ${esc(f.name)} · ${fmt(f.size)}. Se guardará una copia dentro de la biblioteca.</div>`,'file');e.target.value=''};
+function addExternal(){showModal('Registrar ubicación externa',commonFields()+`<div class="formrow"><label>Ubicación o enlace *</label><input class="field" id="fUrl" placeholder="URL o referencia a la carpeta/archivo"></div><div class="formrow"><label>Tipo</label><select class="field" id="fKind"><option value="apk">APK</option><option value="html">App HTML</option><option value="web">Sitio web</option></select></div><div class="note">No se copia el archivo. Esta ficha sirve para recordar dónde está; la app no puede explorar libremente las carpetas del dispositivo.</div>`,'external')}
+function addWeb(){showModal('Añadir sitio web',commonFields()+`<div class="formrow"><label>Dirección web *</label><input class="field" id="fUrl" type="url" placeholder="https://ejemplo.com"></div>`,'web')}
+$('saveModal').onclick=async()=>{
+ const name=$('fName')?.value.trim();if(!name){alert('Escribe un nombre.');return}
+ const version=$('fVersion')?.value.trim()||'',desc=$('fDesc')?.value.trim()||'';
+ if(modalMode==='file'){const f=pending.file,key=id();try{await putFile(key,f);records.unshift({id:id(),name,version,desc,kind:pending.kind,mode:'stored',stored:true,key,fileName:f.name,size:f.size,created:Date.now()});save();closeModal()}catch(err){alert('No se pudo guardar el archivo. Puede faltar espacio disponible.');}}
+ else {const url=$('fUrl')?.value.trim()||'';if(!url){alert('Completa la dirección o ubicación.');return}let kind=modalMode==='web'?'web':$('fKind').value;if(modalMode==='web'&&!/^https?:\/\//i.test(url)){alert('Introduce una dirección que comience por https:// o http://');return}records.unshift({id:id(),name,version,desc,kind,mode:modalMode==='web'?'web':'external',stored:false,url,created:Date.now()});save();closeModal()}
+};
+$('cancelModal').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};
+$('addFileBtn').onclick=addFile;$('addExternalBtn').onclick=addExternal;$('addWebBtn').onclick=addWeb;
+$('search').oninput=render;$('sort').onchange=render;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;render()});
+$('items').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const r=records.find(x=>x.id===b.dataset.id);if(!r)return;const a=b.dataset.act;
+ if(a==='download'){const f=await getFile(r.key);if(!f){alert('El archivo no está disponible en el almacenamiento interno.');return}const url=URL.createObjectURL(f),link=document.createElement('a');link.href=url;link.download=r.fileName||r.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+ if(a==='open')window.open(r.url,'_blank','noopener');
+ if(a==='info')alert('Ubicación registrada:\\n'+r.url+'\\n\\nLa referencia no garantiza que el archivo siga en esa ubicación.');
+ if(a==='edit'){showModal('Editar ficha',commonFields(r)+(r.url?`<div class="formrow"><label>Ubicación / URL</label><input class="field" id="fUrl" value="${esc(r.url)}"></div>`:''),'edit');$('saveModal').onclick=()=>{r.name=$('fName').value.trim();if(!r.name){alert('Escribe un nombre.');return}r.version=$('fVersion').value.trim();r.desc=$('fDesc').value.trim();if($('fUrl'))r.url=$('fUrl').value.trim();save();closeModal();$('saveModal').onclick=defaultSave}}
+ if(a==='delete'){if(confirm('¿Eliminar solamente la ficha del catálogo? El archivo importado se conservará en la biblioteca.')){records=records.filter(x=>x.id!==r.id);save()}}
+ if(a==='erase'){if(confirm('¿Borrar también el archivo guardado dentro de la biblioteca? Esta acción no se puede deshacer.')){await delFile(r.key);r.stored=false;r.mode='external';r.url='Archivo eliminado del almacenamiento interno';delete r.key;save()}}
+};
+const defaultSave=$('saveModal').onclick;
+$('exportBtn').onclick=()=>{const data={app:'COFFEE COMPILADOR',version:'1.0',exported:new Date().toISOString(),records:records.map(({key,...r})=>({...r,stored:false,mode:r.mode==='stored'?'external':r.mode, url:r.url||'Archivo importado: '+(r.fileName||r.name)}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});downloadBlob(blob,'coffee-compilador-catalogo.json')};
+$('importCatalogBtn').onclick=()=>$('catalogPicker').click();
+$('catalogPicker').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw 0;if(confirm('Se añadirán '+d.records.length+' fichas al catálogo actual. ¿Continuar?')){records=[...d.records.map(r=>({...r,id:id(),created:r.created||Date.now(),stored:false,mode:r.mode==='stored'?'external':r.mode})),...records];save();alert('Catálogo restaurado. Los archivos binarios deben importarse de nuevo si no están en este dispositivo.')}}catch{alert('El archivo no contiene un catálogo válido.')}e.target.value=''};
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('downloadAppBtn').onclick=()=>downloadBlob(new Blob(['<!doctype html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}),'COFFEE-COMPILADOR-v1.0.html');
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('coffee_theme',document.body.classList.contains('light')?'light':'dark')};
+(async()=>{try{db=await openDB();load();if(localStorage.getItem('coffee_theme')==='light')document.body.classList.add('light');render()}catch(e){$('items').innerHTML='<div class="empty">El almacenamiento local no está disponible en este navegador. Prueba con Chrome actualizado.</div>'}})();
+})();
+</script>
+</body></html>
