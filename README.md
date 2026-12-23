@@ -1,12 +1,12 @@
 # COFFEE COMPILADOR v1.0
 
-Aplicación publicada con Publicador APK.
+Complilador retro
 
 Versión 1.0. Código abierto bajo licencia MIT. © 2026 Fernando Juan.
 
 ## Descargar
 
-El APK de depuración se publica en la sección **Releases** de este repositorio.
+El APK se publica automáticamente en la sección **Releases** de este repositorio.
 Ábrelo desde el móvil y permite la instalación desde el navegador si Android lo pide.
 
 ## Compilar

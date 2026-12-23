@@ -1,19 +1,15 @@
 name: Compilar APK
 
 on:
+  push:
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: publicador-apk-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
@@ -24,20 +20,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Preparar Gradle 8.2
+      - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.2'
+          gradle-version: '8.5'
 
       - name: Compilar APK de depuración
         run: gradle assembleDebug --no-daemon
 
-      - name: Verificar que la APK existe
-        run: test -s app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Publicar la APK en Releases
+      - name: Publicar el APK en Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ github.run_number }}"
-          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk             --repo "${{ github.repository }}"             --title "APK $TAG"             --notes "APK instalable generada automáticamente por GitHub Actions. Ejecución: ${{ github.run_id }}."
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
+            --repo "${{ github.repository }}" \
+            --title "COFFEE COMPILADOR v1.0 $TAG" \
+            --notes "Compilación automática del código de este repositorio."

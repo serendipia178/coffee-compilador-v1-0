@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(true);
+        s.setAllowContentAccess(false);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -70,13 +70,6 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri target = request.getUrl();
-                if ("appassets.androidplatform.net".equals(target.getHost())) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, target));
-                } catch (ActivityNotFoundException ignored) {
-                    // No hay una aplicación externa capaz de abrir este enlace.
-                }
                 return true;
             }
         });
